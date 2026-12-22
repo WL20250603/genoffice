@@ -87,6 +87,17 @@ describe('applyRowProperties', () => {
     ])
   })
 
+  it('locks customHeight rows that omit ht at the sheet default height', () => {
+    // WPS writes customHeight="1" without ht for rows fixed at the default.
+    // Leaving them untouched keeps Univer's ia=1 auto flag, so editing a
+    // wrapped cell balloons the row instead of keeping Excel's fixed height.
+    const { worksheet, calls, runtime } = makeWorksheet()
+    applyRowProperties(runtime as never, worksheet as never, makeState() as never, 'sheet-1', [
+      { row: 0, customHeight: true, hidden: false },
+    ] as never)
+    expect(calls).toEqual([{ method: 'forced', row: 0, px: 20 }])
+  })
+
   it('records file-hidden rows so the viewport loader can budget by visible rows', () => {
     const { worksheet, runtime } = makeWorksheet()
     const state = makeState()

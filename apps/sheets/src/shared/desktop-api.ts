@@ -894,6 +894,12 @@ export const workbookFileSchema = z
     fileBytes: z.number().int().nonnegative().optional(),
     entryCount: z.number().int().nonnegative(),
     sheets: z.array(worksheetMetadataSchema).min(1),
+    /// Rows carrying `customHeight="1"` without `ht` (WPS fixes them at the
+    /// sheet default). The sidecar omits these from its row stream, so main
+    /// reads them from the package to keep them out of auto-height mode.
+    fixedDefaultRows: z
+      .record(z.string(), z.array(z.number().int().nonnegative()))
+      .optional(),
     /// workbookView/@activeTab — sheet index Excel had active on save.
     /// Defaulted so a stale sidecar binary keeps opening on the first sheet.
     activeTab: z.number().int().nonnegative().default(0),

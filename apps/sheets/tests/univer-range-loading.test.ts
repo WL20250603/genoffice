@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  BooleanNumber,
   FOCUSING_COMMON_DRAWINGS,
   FOCUSING_EDITOR_BUT_HIDDEN,
   FOCUSING_FX_BAR_EDITOR,
@@ -149,6 +150,52 @@ describe('loadWorkbookSkeleton', () => {
     expect(created[0]?.sheets['sheet-1']).toMatchObject({
       rowCount: 1000,
       columnCount: 26,
+    })
+  })
+
+  it('seeds WPS customHeight-only rows as explicit-height rows', () => {
+    const created: Array<{
+      sheets: Record<string, { rowData?: Record<number, { h?: number; ia?: number }> }>
+    }> = []
+    const runtime = {
+      univer: undoStub,
+      univerAPI: {
+        getActiveWorkbook: () => null,
+        disposeUnit: () => undefined,
+        createWorkbook: (config: (typeof created)[number]) => {
+          created.push(config)
+          return { getSheetBySheetId: () => null, setActiveSheet: () => undefined }
+        },
+      },
+    }
+    const file = {
+      sha256: 'fixed',
+      name: 'Book.xlsx',
+      visuals: [],
+      fixedDefaultRows: { 'sheet-1': [0, 7] },
+      sheets: [
+        {
+          id: 'sheet-1',
+          name: 'Sheet1',
+          rowCount: 20,
+          columnCount: 8,
+          hidden: false,
+          showGridLines: true,
+          tabColor: null,
+          defaultRowHeight: 61,
+          defaultRowHeightFixed: true,
+          defaultColumnWidth: null,
+          freeze: null,
+          columnWidths: [],
+        },
+      ],
+    }
+
+    loadWorkbookSkeleton(runtime as never, file as never)
+
+    expect(created[0]?.sheets['sheet-1']?.rowData).toEqual({
+      0: { h: 81, ia: BooleanNumber.FALSE },
+      7: { h: 81, ia: BooleanNumber.FALSE },
     })
   })
 

@@ -527,6 +527,12 @@ export function loadWorkbookSkeleton(runtime: UniverRuntime | null, file: Workbo
           sheet.columnCount,
           visualColumnCount,
         )
+        // WPS rows with customHeight="1" and no ht are fixed at the sheet
+        // default, but the sidecar omits them from its row stream. Seed them
+        // as explicit-height rows so editing a wrapped cell cannot auto-fit
+        // and balloon the row.
+        const fixedRows = file.fixedDefaultRows?.[sheet.id] ?? []
+        const fixedDefaultRowPx = Math.round((resolveDefaultRowHeightPt(file, sheet) * 96) / 72)
         return [
           sheet.id,
           {
@@ -536,6 +542,16 @@ export function loadWorkbookSkeleton(runtime: UniverRuntime | null, file: Workbo
             columnCount,
             hidden: sheet.hidden ? BooleanNumber.TRUE : BooleanNumber.FALSE,
             showGridlines: sheet.showGridLines ? BooleanNumber.TRUE : BooleanNumber.FALSE,
+            ...(fixedRows.length > 0
+              ? {
+                  rowData: Object.fromEntries(
+                    fixedRows.map((row) => [
+                      row,
+                      { h: fixedDefaultRowPx, ia: BooleanNumber.FALSE },
+                    ]),
+                  ),
+                }
+              : {}),
             ...(sheet.rightToLeft ? { rightToLeft: BooleanNumber.TRUE } : {}),
             ...(sheet.showRowColHeaders === false
               ? {
@@ -4419,6 +4435,11 @@ export function applyRowProperties(
           // an auto-fit would balloon to a full text line.
           autoRows.push(row.row)
         }
+      } else if (row.customHeight) {
+        // customHeight="1" with no ht: fixed at the sheet default (WPS
+        // exports this shape). Force the default height so a later cell edit
+        // cannot turn the row into an auto-fit row.
+        heights.push({ row: row.row, px: defaultRowHeightPx(state, sheetId) })
       }
       if (row.hidden) {
         const span = state.restoredFilterSpans.get(sheetId)
