@@ -3233,9 +3233,10 @@ export function App({
             autoHeightInfo?: number | Record<number, number>
           }
           const uniform = axisAttr.axis === 'row' ? attrParams.rowHeight : attrParams.colWidth
+          // a row of no pixels saves as one pixel: the save refuses a size of 0
           const toFileSize = (pixels: number): number =>
             axisAttr.axis === 'row'
-              ? Math.round(pixels * 0.75 * 100) / 100
+              ? Math.max(Math.round(pixels * 0.75 * 100) / 100, 0.75)
               : pixelsToCharacterWidth(pixels)
           for (const range of attrParams.ranges ?? []) {
             const start = axisAttr.axis === 'row' ? range.startRow : range.startColumn
