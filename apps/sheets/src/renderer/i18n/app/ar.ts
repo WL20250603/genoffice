@@ -1600,4 +1600,11 @@ export const ar = {
   appSpellUnavailable: 'التدقيق الإملائي غير متاح في هذه النافذة.',
   appSpellReplaceAll: 'استبدال الكل بـ «{suggestion}»',
   appSpellChangedAll: 'تم تصحيح {count} خلية تحتوي على «{word}».',
+  appAutoRowHeight: 'Auto Row Height',
+  appAutoRowHeightOn: 'Turn Auto Row Height On',
+  appAutoRowHeightOff: 'Turn Auto Row Height Off (Default)',
+  appAutoRowHeightTip:
+    'Auto Row Height is off by default. When enabled, pasting or editing wrapped cells adjusts row height automatically.',
+  appAutoRowHeightEnabledMsg: 'Auto Row Height turned on.',
+  appAutoRowHeightDisabledMsg: 'Auto Row Height turned off.',
 } satisfies Record<keyof typeof zh, string>

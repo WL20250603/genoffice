@@ -159,10 +159,11 @@ export function pixelsToCharacterWidth(pixels: number): number {
 }
 
 /// Univer row pixels → OOXML row height in points. A measured/fitted row can
-/// reach Univer's 2000px ceiling (1500pt), which the save request rejects
-/// (the structural validator allows sizes up to 500, Excel caps rows at
-/// 409.5pt): clamp before journaling so an edit can never make the workbook
-/// unsavable. Keep the same 0.75pt floor as the zero-size hide behavior.
+/// reach Univer's 2000px ceiling (1500pt), while Excel caps rows at 409.5pt;
+/// clamp before journaling so edits stay valid in Excel. Keep the same 0.75pt
+/// floor as the zero-size hide behavior. The save validator no longer rejects
+/// large measured heights; the xlsx writer clamps any remaining oversized op
+/// at the file boundary.
 export const EXCEL_MAX_ROW_HEIGHT_PT = 409.5
 export const EXCEL_MIN_ROW_HEIGHT_PT = 0.75
 export function rowPixelsToFilePoints(pixels: number): number {

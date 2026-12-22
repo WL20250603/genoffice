@@ -1616,4 +1616,11 @@ export const en = {
   appSpellUnavailable: 'Spell checking is unavailable in this window.',
   appSpellReplaceAll: 'Replace All with "{suggestion}"',
   appSpellChangedAll: 'Corrected {count} cells of "{word}".',
+  appAutoRowHeight: 'Auto Row Height',
+  appAutoRowHeightOn: 'Turn Auto Row Height On',
+  appAutoRowHeightOff: 'Turn Auto Row Height Off (Default)',
+  appAutoRowHeightTip:
+    'Auto Row Height is off by default. When enabled, pasting or editing wrapped cells adjusts row height automatically.',
+  appAutoRowHeightEnabledMsg: 'Auto Row Height turned on.',
+  appAutoRowHeightDisabledMsg: 'Auto Row Height turned off.',
 } satisfies Record<keyof typeof zh, string>

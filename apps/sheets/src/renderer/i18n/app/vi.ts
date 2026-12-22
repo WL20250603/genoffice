@@ -1630,4 +1630,11 @@ export const vi = {
   appSpellUnavailable: 'Kiểm tra chính tả không khả dụng trong cửa sổ này.',
   appSpellReplaceAll: 'Thay tất cả bằng "{suggestion}"',
   appSpellChangedAll: 'Đã sửa {count} ô chứa "{word}".',
+  appAutoRowHeight: 'Auto Row Height',
+  appAutoRowHeightOn: 'Turn Auto Row Height On',
+  appAutoRowHeightOff: 'Turn Auto Row Height Off (Default)',
+  appAutoRowHeightTip:
+    'Auto Row Height is off by default. When enabled, pasting or editing wrapped cells adjusts row height automatically.',
+  appAutoRowHeightEnabledMsg: 'Auto Row Height turned on.',
+  appAutoRowHeightDisabledMsg: 'Auto Row Height turned off.',
 } satisfies Record<keyof typeof zh, string>

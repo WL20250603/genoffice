@@ -1,6 +1,7 @@
 import { SheetInterceptorService } from '@univerjs/sheets'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { storeAutoRowHeightPreference } from '../src/renderer/auto-row-height'
 import {
   countSkeletonTextLines,
   effectiveTextDrawProps,
@@ -19,6 +20,7 @@ describe('installLoadAutoHeightGate', () => {
     loadAutoHeightSuppression.active = false
     explicitAutoHeightMeasure.active = false
     explicitAutoHeightMeasure.depth = 0
+    storeAutoRowHeightPreference(false)
   })
 
   // The gate patches the prototype (command handlers resolve the real
@@ -52,6 +54,14 @@ describe('installLoadAutoHeightGate', () => {
     const result = callGenerate()
     expect(result.redos).toEqual([])
     expect(result.undos).toEqual([])
+  })
+
+  it('allows automatic growth when the Auto Row Height toggle is on, but never during file load', () => {
+    installLoadAutoHeightGate()
+    storeAutoRowHeightPreference(true)
+    expect(callGenerate().redos).toEqual([{ id: 'measure' }])
+    loadAutoHeightSuppression.active = true
+    expect(callGenerate().redos).toEqual([])
   })
 })
 

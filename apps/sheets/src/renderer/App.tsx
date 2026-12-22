@@ -214,6 +214,7 @@ import {
   storeCrossHighlightPreference,
   type CrossHighlightHandle,
 } from './cross-highlight'
+import { loadAutoRowHeightPreference, storeAutoRowHeightPreference } from './auto-row-height'
 import { installOutlineGutter, type OutlineGutterHandle } from './outline-gutter'
 import {
   loadRowOutlines,
@@ -767,6 +768,9 @@ export function App({
   /// Cross-highlight ("reading mode") of the active row/column, persisted in
   /// localStorage like the auto-save flag; off until the user opts in.
   const [crossHighlightVisible, setCrossHighlightVisible] = useState(loadCrossHighlightPreference)
+  /// Automatic row-height measurement after paste/edit; persisted like the
+  /// cross-highlight preference and off until the user opts in.
+  const [autoRowHeightEnabled, setAutoRowHeightEnabled] = useState(loadAutoRowHeightPreference)
   /// Spelling preference (Review ▸ Proofing / F7), docs' spellcheck-pref shape:
   /// localStorage-backed, default on. Session Ignore-All words ride along and
   /// live for the app session — docs scopes them to the open document, sheets
@@ -3237,9 +3241,7 @@ export function App({
           // A row of no pixels saves as one pixel, and a fitted row can exceed
           // Excel's 409.5pt ceiling: keep the saved size inside the validator.
           const toFileSize = (pixels: number): number =>
-            axisAttr.axis === 'row'
-              ? rowPixelsToFilePoints(pixels)
-              : pixelsToCharacterWidth(pixels)
+            axisAttr.axis === 'row' ? rowPixelsToFilePoints(pixels) : pixelsToCharacterWidth(pixels)
           for (const range of attrParams.ranges ?? []) {
             const start = axisAttr.axis === 'row' ? range.startRow : range.startColumn
             const end = axisAttr.axis === 'row' ? range.endRow : range.endColumn
@@ -5257,6 +5259,13 @@ export function App({
       splitRef.current?.toggle()
       return
     }
+    if (command === 'auto-row-height:on' || command === 'auto-row-height:off') {
+      const next = command === 'auto-row-height:on'
+      setAutoRowHeightEnabled(next)
+      storeAutoRowHeightPreference(next)
+      setMessage(t(next ? 'appAutoRowHeightEnabledMsg' : 'appAutoRowHeightDisabledMsg'))
+      return
+    }
     if (command === 'toggle-cross-highlight') {
       const next = !crossHighlightVisible
       setCrossHighlightVisible(next)
@@ -6769,6 +6778,7 @@ export function App({
         spellcheckOn={spellcheckOn}
         formulaBarVisible={formulaBarVisible}
         crossHighlightVisible={crossHighlightVisible}
+        autoRowHeightEnabled={autoRowHeightEnabled}
         splitActive={splitActive}
         pageLayoutView={pageLayoutView}
         showRuler={showRuler}

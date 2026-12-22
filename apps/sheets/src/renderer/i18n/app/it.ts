@@ -1686,4 +1686,11 @@ export const it = {
   appSpellUnavailable: 'Il controllo ortografico non è disponibile in questa finestra.',
   appSpellReplaceAll: 'Sostituisci tutto con «{suggestion}»',
   appSpellChangedAll: 'Corrette {count} celle di «{word}».',
+  appAutoRowHeight: 'Auto Row Height',
+  appAutoRowHeightOn: 'Turn Auto Row Height On',
+  appAutoRowHeightOff: 'Turn Auto Row Height Off (Default)',
+  appAutoRowHeightTip:
+    'Auto Row Height is off by default. When enabled, pasting or editing wrapped cells adjusts row height automatically.',
+  appAutoRowHeightEnabledMsg: 'Auto Row Height turned on.',
+  appAutoRowHeightDisabledMsg: 'Auto Row Height turned off.',
 } satisfies Record<keyof typeof zh, string>

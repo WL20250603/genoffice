@@ -897,9 +897,7 @@ export const workbookFileSchema = z
     /// Rows carrying `customHeight="1"` without `ht` (WPS fixes them at the
     /// sheet default). The sidecar omits these from its row stream, so main
     /// reads them from the package to keep them out of auto-height mode.
-    fixedDefaultRows: z
-      .record(z.string(), z.array(z.number().int().nonnegative()))
-      .optional(),
+    fixedDefaultRows: z.record(z.string(), z.array(z.number().int().nonnegative())).optional(),
     /// workbookView/@activeTab — sheet index Excel had active on save.
     /// Defaulted so a stale sidecar binary keeps opening on the first sheet.
     activeTab: z.number().int().nonnegative().default(0),
@@ -1532,8 +1530,11 @@ export const workbookStructuralOpSchema = z.union([
       start: z.number().int().nonnegative().max(1_048_575),
       end: z.number().int().nonnegative().max(1_048_575),
       /// File units: points for rows (Excel max 409.5), character width for
-      /// columns (max 255). null resets to the sheet default.
-      size: z.union([z.number().positive().max(500), z.null()]),
+      /// columns (max 255). null resets to the sheet default. Do not reject
+      /// measured heights here: Univer auto-height can exceed 500pt before the
+      /// writer clamps to Excel's format limit, and a rejected request makes
+      /// the whole workbook unsavable.
+      size: z.union([z.number().finite().positive(), z.null()]),
       /// Rows only: an auto-fit result, written as ht without customHeight.
       fitted: z.boolean().optional(),
     })

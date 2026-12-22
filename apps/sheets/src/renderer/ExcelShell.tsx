@@ -363,6 +363,8 @@ interface ExcelShellProps {
   readonly formulaBarVisible: boolean
   /// Cross-highlight ("reading mode") of the active row/column, echoed by the View checkbox.
   readonly crossHighlightVisible: boolean
+  /// Auto Row Height ribbon toggle, off by default.
+  readonly autoRowHeightEnabled: boolean
   /// View ▸ Split on for the active sheet, echoed by its button.
   readonly splitActive: boolean
   /// View ▸ Page Layout on, and its Ruler toggle.
@@ -528,6 +530,7 @@ export function ExcelShell({
   spellcheckOn,
   formulaBarVisible,
   crossHighlightVisible,
+  autoRowHeightEnabled,
   splitActive,
   pageLayoutView,
   showRuler,
@@ -1032,6 +1035,7 @@ export function ExcelShell({
           spellcheckOn={spellcheckOn}
           formulaBarVisible={formulaBarVisible}
           crossHighlightVisible={crossHighlightVisible}
+          autoRowHeightEnabled={autoRowHeightEnabled}
           splitActive={splitActive}
           pageLayoutView={pageLayoutView}
           showRuler={showRuler}
@@ -2047,6 +2051,7 @@ function Ribbon({
   spellcheckOn,
   formulaBarVisible,
   crossHighlightVisible,
+  autoRowHeightEnabled,
   splitActive,
   pageLayoutView,
   showRuler,
@@ -2079,6 +2084,7 @@ function Ribbon({
   /// View > Show echo for the formula bar toggle (app-level, not per sheet).
   readonly formulaBarVisible: boolean
   readonly crossHighlightVisible: boolean
+  readonly autoRowHeightEnabled: boolean
   readonly splitActive: boolean
   readonly pageLayoutView: boolean
   readonly showRuler: boolean
@@ -3997,6 +4003,18 @@ function Ribbon({
             >
               <ToolSymbol symbol="↩" /> {t('dlgFcWrapText')}
             </button>
+            <MenuSelect
+              className={`select-like compact auto-row-height-select${autoRowHeightEnabled ? ' is-active' : ''}`}
+              label={t('appAutoRowHeight')}
+              data-tip={t('appAutoRowHeightTip')}
+              display={t('appAutoRowHeight')}
+              value={autoRowHeightEnabled ? 'on' : 'off'}
+              options={[
+                { value: 'on', label: t('appAutoRowHeightOn') },
+                { value: 'off', label: t('appAutoRowHeightOff') },
+              ]}
+              onPick={(value) => onCommand(`auto-row-height:${value}`)}
+            />
           </div>
           <div className="inline-tools alignment-tools">
             <button

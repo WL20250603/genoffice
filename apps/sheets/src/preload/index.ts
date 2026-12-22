@@ -3261,10 +3261,7 @@ function parseSaveRequest(input: WorkbookSaveRequest): WorkbookSaveRequest {
         if (
           (op.kind !== 'set-row-size' && op.kind !== 'set-col-size') ||
           (op.size !== null &&
-            (typeof op.size !== 'number' ||
-              !Number.isFinite(op.size) ||
-              op.size <= 0 ||
-              op.size > 500)) ||
+            (typeof op.size !== 'number' || !Number.isFinite(op.size) || op.size <= 0)) ||
           (op.fitted !== undefined && typeof op.fitted !== 'boolean')
         ) {
           throw new Error('Invalid workbook structural operation.')

@@ -1659,4 +1659,11 @@ export const ko = {
   appSpellUnavailable: '이 창에서는 맞춤법 검사를 사용할 수 없습니다.',
   appSpellReplaceAll: '모두 "{suggestion}"(으)로 바꾸기',
   appSpellChangedAll: '"{word}"을(를) {count}곳 수정했습니다.',
+  appAutoRowHeight: 'Auto Row Height',
+  appAutoRowHeightOn: 'Turn Auto Row Height On',
+  appAutoRowHeightOff: 'Turn Auto Row Height Off (Default)',
+  appAutoRowHeightTip:
+    'Auto Row Height is off by default. When enabled, pasting or editing wrapped cells adjusts row height automatically.',
+  appAutoRowHeightEnabledMsg: 'Auto Row Height turned on.',
+  appAutoRowHeightDisabledMsg: 'Auto Row Height turned off.',
 } satisfies Record<keyof typeof zh, string>

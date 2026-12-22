@@ -1571,4 +1571,11 @@ export const zh = {
   appSpellUnavailable: '此窗口无法使用拼写检查。',
   appSpellReplaceAll: '全部替换为“{suggestion}”',
   appSpellChangedAll: '已更正 {count} 处“{word}”。',
+  appAutoRowHeight: '自动行高',
+  appAutoRowHeightOn: '开启自动行高',
+  appAutoRowHeightOff: '关闭自动行高（默认）',
+  appAutoRowHeightTip:
+    '自动行高默认关闭；开启后，粘贴或编辑自动换行内容时由 GenOffice 自动计算行高。',
+  appAutoRowHeightEnabledMsg: '已开启自动行高。',
+  appAutoRowHeightDisabledMsg: '已关闭自动行高。',
 }

@@ -417,6 +417,22 @@ function formatSize(size: number): string {
   return String(Math.round(size * 100) / 100)
 }
 
+/// Excel's format limits. Auto-height can compute a much taller row in
+/// Univer; clamp at the file boundary so saving never fails or writes a
+/// worksheet Excel would reject.
+const EXCEL_MAX_ROW_HEIGHT_PT = 409.5
+const EXCEL_MIN_ROW_HEIGHT_PT = 0.75
+const EXCEL_MAX_COL_WIDTH_CHARS = 255
+const EXCEL_MIN_COL_WIDTH_CHARS = 1 / 256
+
+function formatRowSize(size: number): string {
+  return formatSize(Math.min(Math.max(size, EXCEL_MIN_ROW_HEIGHT_PT), EXCEL_MAX_ROW_HEIGHT_PT))
+}
+
+function formatColSize(size: number): string {
+  return formatSize(Math.min(Math.max(size, EXCEL_MIN_COL_WIDTH_CHARS), EXCEL_MAX_COL_WIDTH_CHARS))
+}
+
 /// Sets `ht`/`customHeight` or `hidden` on every row in the span. Rows the
 /// file never materialized are created in order — but only when the op sets
 /// something (a default-reset on a missing row is already the default).
@@ -443,7 +459,7 @@ function applyRowAttributeOp(xml: string, op: AxisAttributeOp): string {
       // Require leading whitespace: `\s*ht=` would match the tail of
       // `customHeight=` and leave a malformed bare `customHeig` attribute.
       patched = patched.replace(/\s+ht="[^"]*"/, '').replace(/\s+customHeight="[^"]*"/, '')
-      if (op.size !== null) patched += ` ht="${formatSize(op.size)}"${customHeight}`
+      if (op.size !== null) patched += ` ht="${formatRowSize(op.size)}"${customHeight}`
     } else if ('level' in op) {
       patched = patched.replace(/\s*outlineLevel="[^"]*"/, '')
       if (op.level > 0) patched += ` outlineLevel="${op.level}"`
@@ -466,7 +482,7 @@ function applyRowAttributeOp(xml: string, op: AxisAttributeOp): string {
   if (!setsSomething) return result
   const newAttributes =
     'size' in op
-      ? ` ht="${formatSize(op.size ?? 0)}"${customHeight}`
+      ? ` ht="${formatRowSize(op.size ?? 0)}"${customHeight}`
       : 'level' in op
         ? (op.level > 0 ? ` outlineLevel="${op.level}"` : '') +
           (op.collapsed ? ' collapsed="1"' : '')
@@ -540,7 +556,7 @@ function applyColAttributeOp(
       next.delete('customWidth')
       next.delete('bestFit')
       if (op.size !== null) {
-        next.set('width', String(op.size))
+        next.set('width', formatColSize(op.size))
         next.set('customWidth', '1')
       }
     } else if ('level' in op) {

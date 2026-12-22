@@ -20,6 +20,8 @@ import {
 import type { WrapMeasureCoverage } from '../src/renderer/univer-state'
 import { journalSuppression, loadAutoHeightSuppression } from '../src/renderer/univer-state'
 import { rowPixelsToFilePoints } from '../src/renderer/app-constants'
+import { workbookStructuralOpSchema } from '../src/shared/desktop-api'
+import { applyStructuralOps } from '@genoffice/xlsx-gateway/gateway/xlsx-structure'
 
 function makeWorksheet() {
   const calls: Array<{ method: string; row: number; px?: number; suppressed?: boolean }> = []
@@ -697,5 +699,42 @@ describe('rowPixelsToFilePoints', () => {
     expect(rowPixelsToFilePoints(87)).toBe(65.25)
     expect(rowPixelsToFilePoints(0)).toBe(0.75)
     expect(rowPixelsToFilePoints(1)).toBe(0.75)
+  })
+})
+
+describe('save validation for oversized measured row heights', () => {
+  it('accepts a row height above 500pt instead of rejecting the whole save request', () => {
+    const result = workbookStructuralOpSchema.safeParse({
+      sheetId: 'sheet-1',
+      kind: 'set-row-size',
+      start: 0,
+      end: 0,
+      size: 900,
+    })
+    expect(result.success).toBe(true)
+    expect(
+      workbookStructuralOpSchema.safeParse({
+        sheetId: 'sheet-1',
+        kind: 'set-row-size',
+        start: 0,
+        end: 0,
+        size: 0,
+      }).success,
+    ).toBe(false)
+  })
+
+  it('clamps oversized row and column sizes to Excel limits in the saved XML', () => {
+    const xml = applyStructuralOps(
+      '<worksheet><sheetData><row r="1"><c r="A1"><v>x</v></c></row></sheetData></worksheet>',
+      [{ kind: 'set-row-size', start: 0, end: 0, size: 900 }],
+      'Sheet1',
+    )
+    expect(xml).toContain('ht="409.5" customHeight="1"')
+    const colXml = applyStructuralOps(
+      '<worksheet><cols><col min="1" max="1" width="8.43" customWidth="1"/></cols><sheetData/></worksheet>',
+      [{ kind: 'set-col-size', start: 0, end: 0, size: 400 }],
+      'Sheet1',
+    )
+    expect(colXml).toContain('width="255"')
   })
 })

@@ -18,6 +18,7 @@ import type { createUniver } from './create-univer'
 import type { EditJournal } from './edit-journal'
 import type { SharedFormulaLookup } from './shared-formula-index'
 import type { SheetOutlineState } from './outline-model'
+import { isAutoRowHeightEnabled } from './auto-row-height'
 import { netAxisDelta } from './view-transform'
 
 export type UniverRuntime = ReturnType<typeof createUniver>
@@ -352,17 +353,16 @@ export function installJournalSuppressionUndoFilter(): void {
 /// Univer's AutoHeightController re-measures every auto (ia≠0) row touched by
 /// SetRangeValues-style commands, so streaming file content into the grid
 /// ballooned wrapped rows. While this flag is up, the auto-height interceptor
-/// yields nothing. The same automatic path is suppressed after load too:
-/// pasting wrapped text into a narrow, low row must keep the row at its stored
-/// height instead of ballooning it (GenOffice no-voice variant). Only an
-/// explicit AutoFit (row-header double-click / AutoFit command) or the
-/// open-time wrap measure raises `explicitAutoHeightMeasure`.
+/// yields nothing. After load, automatic growth stays off unless the user
+/// enables the Auto Row Height ribbon toggle; only in that case (or around an
+/// explicit AutoFit command / open-time wrap measure) does Univer measure.
 export const loadAutoHeightSuppression = { active: false }
 
 /// Set only around explicit user AutoFit commands and the open-time wrap
 /// measure; every other `generateMutationsOfAutoHeight` call is treated as
-/// derived layout and dropped. `depth` supports nested scopes (the explicit
-/// command may itself be invoked while a load measure is active).
+/// derived layout and dropped unless the Auto Row Height preference is on.
+/// `depth` supports nested scopes (the explicit command may itself be invoked
+/// while a load measure is active).
 export const explicitAutoHeightMeasure = { active: false, depth: 0 }
 
 export function beginExplicitAutoHeightMeasure(): void {
@@ -393,7 +393,10 @@ export function installLoadAutoHeightGate(): void {
   }
   const original = proto.generateMutationsOfAutoHeight
   proto.generateMutationsOfAutoHeight = function (this: unknown, ctx: unknown) {
-    if (loadAutoHeightSuppression.active || !explicitAutoHeightMeasure.active) {
+    if (
+      loadAutoHeightSuppression.active ||
+      (!explicitAutoHeightMeasure.active && !isAutoRowHeightEnabled())
+    ) {
       return { preUndos: [], undos: [], preRedos: [], redos: [] }
     }
     return original.call(this, ctx)

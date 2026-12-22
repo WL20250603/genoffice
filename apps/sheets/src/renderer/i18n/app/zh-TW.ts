@@ -1543,4 +1543,11 @@ export const zhTW = {
   appSpellUnavailable: '此視窗無法使用拼字檢查。',
   appSpellReplaceAll: '全部取代為「{suggestion}」',
   appSpellChangedAll: '已更正 {count} 處「{word}」。',
+  appAutoRowHeight: '自動列高',
+  appAutoRowHeightOn: '開啟自動列高',
+  appAutoRowHeightOff: '關閉自動列高（預設）',
+  appAutoRowHeightTip:
+    '自動列高預設關閉；開啟後，貼上或編輯自動換行內容時由 GenOffice 自動計算列高。',
+  appAutoRowHeightEnabledMsg: '已開啟自動列高。',
+  appAutoRowHeightDisabledMsg: '已關閉自動列高。',
 } satisfies Record<keyof typeof zh, string>

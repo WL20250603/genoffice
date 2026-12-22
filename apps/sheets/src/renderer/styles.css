@@ -1353,6 +1353,13 @@ html.genoffice-popover-open .ribbon-tabs {
   min-width: 44px;
 }
 
+/* Auto Row Height ribbon dropdown: label + caret; active when opted in */
+.auto-row-height-select {
+  flex: 0 0 auto;
+  min-width: 76px;
+  white-space: nowrap;
+}
+
 /* font family / size dropdowns share the slides ribbon's fixed widths
    (.rb-font-name 178px / .rb-font-size 68px) instead of sizing to the
    longest option */
