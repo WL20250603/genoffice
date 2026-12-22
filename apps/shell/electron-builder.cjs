@@ -775,6 +775,7 @@ const config = {
     ],
   },
   win: {
+    artifactName: 'GenOfficeSetup-v${version}无语音子系统-${arch}.${ext}',
     target: [
       {
         target: 'nsis',

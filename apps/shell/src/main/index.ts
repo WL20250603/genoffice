@@ -5569,7 +5569,10 @@ function registerHomeIpc(): void {
     clearCloudProjectsStore(cloudProjectsStorePath())
   })
 
-  ipcMain.handle(HOME_CHANNELS.getAppVersion, (): string => app.getVersion())
+  ipcMain.handle(
+    HOME_CHANNELS.getAppVersion,
+    (): string => `v${app.getVersion()}无语音子系统`,
+  )
 
   ipcMain.handle(HOME_CHANNELS.recents, (_event, query: unknown): Promise<RecentPage> =>
     pageRecentPaths(readRecentFiles(), query, new Set(readStarredFiles())),
