@@ -8,11 +8,17 @@ import {
   installCellClipAnchorFix,
   shouldAnchorTextTop,
 } from '../src/renderer/cell-clip-anchor-fix'
-import { installLoadAutoHeightGate, loadAutoHeightSuppression } from '../src/renderer/univer-state'
+import {
+  installLoadAutoHeightGate,
+  explicitAutoHeightMeasure,
+  loadAutoHeightSuppression,
+} from '../src/renderer/univer-state'
 
 describe('installLoadAutoHeightGate', () => {
   afterEach(() => {
     loadAutoHeightSuppression.active = false
+    explicitAutoHeightMeasure.active = false
+    explicitAutoHeightMeasure.depth = 0
   })
 
   // The gate patches the prototype (command handlers resolve the real
@@ -32,13 +38,16 @@ describe('installLoadAutoHeightGate', () => {
     return proto.generateMutationsOfAutoHeight.call(stub, {})
   }
 
-  it('passes auto-height mutations through when no file content is installing', () => {
+  it('suppresses automatic row-height growth after load unless an explicit AutoFit is running', () => {
     installLoadAutoHeightGate()
+    expect(callGenerate().redos).toEqual([])
+    explicitAutoHeightMeasure.active = true
     expect(callGenerate().redos).toEqual([{ id: 'measure' }])
   })
 
   it('yields no mutations while a file patch is installing', () => {
     installLoadAutoHeightGate()
+    explicitAutoHeightMeasure.active = true
     loadAutoHeightSuppression.active = true
     const result = callGenerate()
     expect(result.redos).toEqual([])

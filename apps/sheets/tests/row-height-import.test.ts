@@ -19,6 +19,7 @@ import {
 } from '../src/renderer/univer-sync'
 import type { WrapMeasureCoverage } from '../src/renderer/univer-state'
 import { journalSuppression, loadAutoHeightSuppression } from '../src/renderer/univer-state'
+import { rowPixelsToFilePoints } from '../src/renderer/app-constants'
 
 function makeWorksheet() {
   const calls: Array<{ method: string; row: number; px?: number; suppressed?: boolean }> = []
@@ -683,5 +684,18 @@ describe('runPayloadWrapMeasuresNow (print before lifecycle Rendered)', () => {
     runPayloadWrapMeasuresNow()
     expect(executed).toEqual([])
     expect(wrapMeasureGate.pending).toHaveLength(1)
+  })
+})
+
+describe('rowPixelsToFilePoints', () => {
+  it('clamps a ballooned row height to the Excel maximum so the save stays valid', () => {
+    expect(rowPixelsToFilePoints(2000)).toBe(409.5)
+    expect(rowPixelsToFilePoints(612)).toBe(409.5)
+  })
+
+  it('keeps ordinary heights and the non-zero floor', () => {
+    expect(rowPixelsToFilePoints(87)).toBe(65.25)
+    expect(rowPixelsToFilePoints(0)).toBe(0.75)
+    expect(rowPixelsToFilePoints(1)).toBe(0.75)
   })
 })

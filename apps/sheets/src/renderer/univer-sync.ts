@@ -180,6 +180,8 @@ import { largeFilterHiddenRows, largeFilterOwnsSpan, largeFilterSheet } from './
 import {
   BORDER_COMMAND_TYPES,
   CLOSURE_MAX_CELLS,
+  beginExplicitAutoHeightMeasure,
+  endExplicitAutoHeightMeasure,
   journalSuppression,
   lazySheetScreenExtent,
   loadAutoHeightSuppression,
@@ -5468,6 +5470,7 @@ export function measureWrapAutoFitRows(
   }
   const before = keepTaller ? readAutoHeights(worksheet, rowsToMeasure) : new Map<number, number>()
   journalSuppression.active = true
+  beginExplicitAutoHeightMeasure()
   try {
     let start = rowsToMeasure[0] as number
     let previous = start
@@ -5482,6 +5485,7 @@ export function measureWrapAutoFitRows(
     }
     worksheet.setRowAutoHeight(start, previous - start + 1)
   } finally {
+    endExplicitAutoHeightMeasure()
     journalSuppression.active = false
   }
   if (before.size > 0) restoreTallerAutoHeights(worksheet, before)

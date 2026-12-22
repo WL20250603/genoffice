@@ -157,6 +157,21 @@ export function getWorkbookMdw(): number {
 export function pixelsToCharacterWidth(pixels: number): number {
   return Math.max(Math.round((pixels / workbookMdw) * 256) / 256, 1 / 256)
 }
+
+/// Univer row pixels → OOXML row height in points. A measured/fitted row can
+/// reach Univer's 2000px ceiling (1500pt), which the save request rejects
+/// (the structural validator allows sizes up to 500, Excel caps rows at
+/// 409.5pt): clamp before journaling so an edit can never make the workbook
+/// unsavable. Keep the same 0.75pt floor as the zero-size hide behavior.
+export const EXCEL_MAX_ROW_HEIGHT_PT = 409.5
+export const EXCEL_MIN_ROW_HEIGHT_PT = 0.75
+export function rowPixelsToFilePoints(pixels: number): number {
+  const points = Math.round(pixels * 0.75 * 100) / 100
+  return Math.min(
+    Math.max(Number.isFinite(points) ? points : EXCEL_MIN_ROW_HEIGHT_PT, EXCEL_MIN_ROW_HEIGHT_PT),
+    EXCEL_MAX_ROW_HEIGHT_PT,
+  )
+}
 // Sorting reorders the model in place; the journal snapshots the sorted
 // range afterwards, so the save writes exactly what the screen shows.
 export const REORDER_RANGE_MUTATION = 'sheet.mutation.reorder-range'

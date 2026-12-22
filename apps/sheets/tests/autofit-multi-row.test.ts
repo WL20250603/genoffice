@@ -4,8 +4,10 @@ import { SetWorksheetRowIsAutoHeightCommand } from '@univerjs/sheets'
 
 import {
   expandAutoHeightRanges,
+  installMultiRowAutofit,
   SET_ROW_IS_AUTO_HEIGHT_COMMAND,
 } from '../src/renderer/autofit-multi-row'
+import { explicitAutoHeightMeasure } from '../src/renderer/univer-state'
 
 const COLUMNS = 26
 const fullRows = (startRow: number, endRow: number) => ({
@@ -51,5 +53,30 @@ describe('expandAutoHeightRanges', () => {
     expect(expandAutoHeightRanges(twoRanges, [fullRows(1, 5)], COLUMNS)).toBeNull()
     const multiRow = [{ startRow: 1, endRow: 5, startColumn: 0, endColumn: 5 }]
     expect(expandAutoHeightRanges(multiRow, [fullRows(1, 5)], COLUMNS)).toBeNull()
+  })
+})
+
+describe('installMultiRowAutofit explicit auto-height window', () => {
+  it('opens only for the user AutoFit command and closes on completion', () => {
+    const listeners = new Map<string, (event: { id: string; params?: unknown }) => void>()
+    const disposable = { dispose(): void {} }
+    const runtime = {
+      univerAPI: {
+        Event: { BeforeCommandExecute: 'before', CommandExecuted: 'executed' },
+        addEvent: (name: string, listener: (event: { id: string; params?: unknown }) => void) => {
+          listeners.set(name, listener)
+          return disposable
+        },
+      },
+    } as never
+    installMultiRowAutofit(runtime)
+    expect(explicitAutoHeightMeasure.active).toBe(false)
+    listeners.get('before')?.({ id: SET_ROW_IS_AUTO_HEIGHT_COMMAND, params: {} })
+    expect(explicitAutoHeightMeasure.active).toBe(true)
+    listeners.get('before')?.({ id: 'sheet.command.other', params: {} })
+    listeners.get('executed')?.({ id: 'sheet.command.other' })
+    expect(explicitAutoHeightMeasure.active).toBe(true)
+    listeners.get('executed')?.({ id: SET_ROW_IS_AUTO_HEIGHT_COMMAND })
+    expect(explicitAutoHeightMeasure.active).toBe(false)
   })
 })

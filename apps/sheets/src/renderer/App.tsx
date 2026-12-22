@@ -294,6 +294,7 @@ import {
   NOTE_MUTATIONS,
   PERSIST_TOOL_FIELD_MAX,
   pixelsToCharacterWidth,
+  rowPixelsToFilePoints,
   REMOVE_NUMFMT_MUTATION,
   REORDER_RANGE_MUTATION,
   ROW_COLUMN_MUTATIONS,
@@ -3233,10 +3234,11 @@ export function App({
             autoHeightInfo?: number | Record<number, number>
           }
           const uniform = axisAttr.axis === 'row' ? attrParams.rowHeight : attrParams.colWidth
-          // a row of no pixels saves as one pixel: the save refuses a size of 0
+          // A row of no pixels saves as one pixel, and a fitted row can exceed
+          // Excel's 409.5pt ceiling: keep the saved size inside the validator.
           const toFileSize = (pixels: number): number =>
             axisAttr.axis === 'row'
-              ? Math.max(Math.round(pixels * 0.75 * 100) / 100, 0.75)
+              ? rowPixelsToFilePoints(pixels)
               : pixelsToCharacterWidth(pixels)
           for (const range of attrParams.ranges ?? []) {
             const start = axisAttr.axis === 'row' ? range.startRow : range.startColumn

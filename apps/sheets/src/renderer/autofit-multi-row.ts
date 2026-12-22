@@ -9,6 +9,10 @@
 import type { IRange } from '@univerjs/core'
 
 import type { UniverRuntime } from './univer-state'
+import {
+  beginExplicitAutoHeightMeasure,
+  endExplicitAutoHeightMeasure,
+} from './univer-state'
 
 export const SET_ROW_IS_AUTO_HEIGHT_COMMAND = 'sheet.command.set-row-is-auto-height'
 
@@ -51,8 +55,28 @@ export function expandAutoHeightRanges(
 
 export function installMultiRowAutofit(runtime: UniverRuntime): { dispose(): void } {
   let redispatching = false
-  return runtime.univerAPI.addEvent(runtime.univerAPI.Event.BeforeCommandExecute, (event) => {
-    if (redispatching || event.id !== SET_ROW_IS_AUTO_HEIGHT_COMMAND) return
+  let pendingCommandMeasures = 0
+  let fallbackTimer: ReturnType<typeof setTimeout> | null = null
+  const releaseOne = (): void => {
+    if (pendingCommandMeasures <= 0) return
+    pendingCommandMeasures -= 1
+    endExplicitAutoHeightMeasure()
+  }
+  // Automatic row-height growth on paste/typing is suppressed; only this
+  // explicit user command may run Univer's auto-height measurement.
+  const allowExplicitMeasure = (): void => {
+    pendingCommandMeasures += 1
+    beginExplicitAutoHeightMeasure()
+    if (fallbackTimer !== null) return
+    fallbackTimer = setTimeout(() => {
+      fallbackTimer = null
+      while (pendingCommandMeasures > 0) releaseOne()
+    }, 0)
+  }
+  const before = runtime.univerAPI.addEvent(runtime.univerAPI.Event.BeforeCommandExecute, (event) => {
+    if (event.id !== SET_ROW_IS_AUTO_HEIGHT_COMMAND) return
+    allowExplicitMeasure()
+    if (redispatching) return
     const params = (event.params ?? {}) as { ranges?: IRange[] }
     if (!params.ranges) return
     const worksheet = runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()
@@ -74,4 +98,17 @@ export function installMultiRowAutofit(runtime: UniverRuntime): { dispose(): voi
         redispatching = false
       })
   })
+  const after = runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, (event) => {
+    if (event.id !== SET_ROW_IS_AUTO_HEIGHT_COMMAND) return
+    releaseOne()
+  })
+  return {
+    dispose(): void {
+      before.dispose()
+      after.dispose()
+      if (fallbackTimer !== null) clearTimeout(fallbackTimer)
+      fallbackTimer = null
+      while (pendingCommandMeasures > 0) releaseOne()
+    },
+  }
 }

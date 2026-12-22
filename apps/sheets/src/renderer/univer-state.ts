@@ -352,8 +352,28 @@ export function installJournalSuppressionUndoFilter(): void {
 /// Univer's AutoHeightController re-measures every auto (ia≠0) row touched by
 /// SetRangeValues-style commands, so streaming file content into the grid
 /// ballooned wrapped rows. While this flag is up, the auto-height interceptor
-/// yields nothing; rows keep ia=1 so later USER edits still auto-fit.
+/// yields nothing. The same automatic path is suppressed after load too:
+/// pasting wrapped text into a narrow, low row must keep the row at its stored
+/// height instead of ballooning it (GenOffice no-voice variant). Only an
+/// explicit AutoFit (row-header double-click / AutoFit command) or the
+/// open-time wrap measure raises `explicitAutoHeightMeasure`.
 export const loadAutoHeightSuppression = { active: false }
+
+/// Set only around explicit user AutoFit commands and the open-time wrap
+/// measure; every other `generateMutationsOfAutoHeight` call is treated as
+/// derived layout and dropped. `depth` supports nested scopes (the explicit
+/// command may itself be invoked while a load measure is active).
+export const explicitAutoHeightMeasure = { active: false, depth: 0 }
+
+export function beginExplicitAutoHeightMeasure(): void {
+  explicitAutoHeightMeasure.depth += 1
+  explicitAutoHeightMeasure.active = true
+}
+
+export function endExplicitAutoHeightMeasure(): void {
+  explicitAutoHeightMeasure.depth = Math.max(0, explicitAutoHeightMeasure.depth - 1)
+  explicitAutoHeightMeasure.active = explicitAutoHeightMeasure.depth > 0
+}
 
 let autoHeightGateInstalled = false
 
@@ -373,7 +393,7 @@ export function installLoadAutoHeightGate(): void {
   }
   const original = proto.generateMutationsOfAutoHeight
   proto.generateMutationsOfAutoHeight = function (this: unknown, ctx: unknown) {
-    if (loadAutoHeightSuppression.active) {
+    if (loadAutoHeightSuppression.active || !explicitAutoHeightMeasure.active) {
       return { preUndos: [], undos: [], preRedos: [], redos: [] }
     }
     return original.call(this, ctx)
